@@ -53,10 +53,12 @@ def test_rejects_non_numeric_load_readings(tmp_path):
 def test_preserves_repeated_local_timestamps_in_source_order(tmp_path):
     path = tmp_path / "profiles.xlsx"
     timestamps = [
-        datetime(2023, 10, 29, 2, 45),
-        datetime(2023, 10, 29, 3, 0),
-        datetime(2023, 10, 29, 2, 15),
-        datetime(2023, 10, 29, 2, 30),
+    datetime(2023, 10, 29, 2, 15),
+    datetime(2023, 10, 29, 2, 30),
+    datetime(2023, 10, 29, 2, 45),
+    datetime(2023, 10, 29, 2, 15),
+    datetime(2023, 10, 29, 2, 30),
+    datetime(2023, 10, 29, 2, 45),
     ]
     make_workbook(path, [[timestamp, 10, 12] for timestamp in timestamps])
 
