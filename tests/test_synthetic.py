@@ -247,15 +247,42 @@ def test_generated_workbook_mirrors_template_structure(tmp_path):
 
 
 def test_template_measurement_cells_do_not_affect_output(tmp_path):
-    blank, blank_out = generate_fixture(tmp_path / "blank_case", sentinel=False)
-    sentinel, sentinel_out = generate_fixture(tmp_path / "sentinel_case", sentinel=True)
-    before = file_hash(sentinel)
+    blank = make_template(
+        tmp_path / "blank.xlsx",
+        short_timestamps(),
+        sentinel=False
+    )
 
-    assert sheet_rows(blank_out, "Load profiles") == sheet_rows(sentinel_out, "Load profiles")
-    assert sheet_rows(blank_out, "Climate zone") == sheet_rows(sentinel_out, "Climate zone")
-    assert file_hash(sentinel) == before
-    assert file_hash(blank) == file_hash(blank)
+    sentinel = make_template(
+        tmp_path / "sentinel.xlsx",
+        short_timestamps(),
+        sentinel=True
+    )
 
+    blank_before = file_hash(blank)
+    sentinel_before = file_hash(sentinel)
+
+    root = tmp_path / "synthetic"
+
+    blank_out = root / "blank_synthetic.xlsx"
+    sentinel_out = root / "sentinel_synthetic.xlsx"
+
+    generate_synthetic_workbook(
+        blank, blank_out, synthetic_root=root
+    )
+
+    generate_synthetic_workbook(
+        sentinel, sentinel_out, synthetic_root=root
+    )
+
+    assert sheet_rows(blank_out, "Load profiles") == \
+        sheet_rows(sentinel_out, "Load profiles")
+
+    assert sheet_rows(blank_out, "Climate zone") == \
+        sheet_rows(sentinel_out, "Climate zone")
+
+    assert file_hash(blank) == blank_before
+    assert file_hash(sentinel) == sentinel_before
 
 def test_manifest_labels_synthetic_provenance(tmp_path):
     _, output = generate_fixture(tmp_path, seed=1234)
